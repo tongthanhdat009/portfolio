@@ -42,3 +42,6 @@ next-env.d.ts
 .codegraph
 .freebuff
 .playwright-mcp
+
+# Blender raw PNG intermediates (encoded WebP frames live in public/zoom/)
+blender/renders_raw/
