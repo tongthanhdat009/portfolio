@@ -19,6 +19,7 @@ import {
   type WindowWeather,
 } from "@/data/workstationProps";
 import { createWorkstationEnvironment } from "./WorkstationEnvironment";
+import { WorkstationRenderBudget } from "./WorkstationRenderBudget";
 import {
   WorkstationScreenTextures,
   type CenterScreenMode,
@@ -563,6 +564,8 @@ export class WorkstationEngine {
   };
 
   private rafId: number | null = null;
+  private readonly renderBudget = new WorkstationRenderBudget(navigator.hardwareConcurrency);
+  private activeUntil = 0;
   private lastFrameTime = 0;
   private lastScrollEventAt = 0;
   private raycastMeshes: THREE.Mesh[] = [];
@@ -655,7 +658,8 @@ export class WorkstationEngine {
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !this.renderBudget.lightweight,
+        failIfMajorPerformanceCaveat: true,
         alpha: false,
         depth: true,
         stencil: false,
@@ -675,9 +679,7 @@ export class WorkstationEngine {
     this.renderer = renderer;
     // Avoid synchronous gl.getProgramInfoLog() stalls during HLSL/ANGLE shader compilation
     this.renderer.debug.checkShaderErrors = false;
-    const maxDpr = width < 768 ? 1.5 : 2;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-    this.renderer.setSize(width, height);
+    this.sizeDrawingBuffer(width, height);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -705,10 +707,11 @@ export class WorkstationEngine {
     this.scene.environmentIntensity = 0.85;
 
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
+    const useLightTextures = this.compactViewport || this.renderBudget.lightweight;
     this.screens = new WorkstationScreenTextures(
       maxAniso,
       () => this.requestRender(),
-      this.compactViewport
+      useLightTextures
     );
     for (const tex of this.screens.getAllTextures()) {
       this.sharedTextures.add(tex);
@@ -717,7 +720,7 @@ export class WorkstationEngine {
     this.wallTextures = new WallPropTextures(
       maxAniso,
       () => this.requestRender(),
-      this.compactViewport
+      useLightTextures
     );
     this.sharedTextures.add(this.wallTextures.posterLeftTexture);
     this.sharedTextures.add(this.wallTextures.posterRightTexture);
@@ -746,7 +749,6 @@ export class WorkstationEngine {
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
 
     this.emitRoomState(true);
-    this.requestRender();
   }
 
   private updateCanvasRect() {
@@ -769,7 +771,7 @@ export class WorkstationEngine {
     this.roomSunLight.position.set(-6.5, 3.8, 2.6);
     this.roomSunLight.target.position.set(-0.3, -0.55, 0.9);
     this.roomSunLight.castShadow = true;
-    const shadowRes = this.compactViewport ? 512 : 1024;
+    const shadowRes = this.compactViewport || this.renderBudget.lightweight ? 512 : 1024;
     this.roomSunLight.shadow.mapSize.set(shadowRes, shadowRes);
     this.roomSunLight.shadow.camera.near = 2.0;
     this.roomSunLight.shadow.camera.far = 14.5;
@@ -834,8 +836,8 @@ export class WorkstationEngine {
     this.shelfAccentFill.position.set(0.34, 0.96, 0.05);
     this.scene.add(this.shelfAccentFill);
 
-    // Desktop-only localized gallery/pegboard/PC fills (omitted on compact mobile viewports to cut fragment shader light count)
-    if (!this.compactViewport) {
+    // Each additional light adds per-fragment work across the entire room.
+    if (!this.compactViewport && !this.renderBudget.lightweight) {
       this.galleryPicLight = new THREE.PointLight(0xffbe78, 0.42, 1.35, 1.75);
       this.galleryPicLight.position.set(0.926, 1.02, -0.26);
       this.scene.add(this.galleryPicLight);
@@ -1835,7 +1837,6 @@ export class WorkstationEngine {
         collectRaycastTargets(this.roomRoot);
         this.raycastMeshes = flatTargets;
 
-        this.sceneLoaded = true;
         this.applyRoomMoodTargets();
         this.applyMoodImmediate();
         this.syncRoomSkyMaterials();
@@ -1890,6 +1891,7 @@ export class WorkstationEngine {
         }
 
         if (this.disposed) return;
+        this.sceneLoaded = true;
         this.emitLoadProgress(100, "ready", "Studio ready");
         this.emitRoomState(true);
         this.requestRender();
@@ -3031,7 +3033,7 @@ export class WorkstationEngine {
       }
     }
 
-    // Pause redundant 60fps shadow-map re-renders in static Desk POV & throttle seated typing shadows to ~30fps
+    // Reuse static Desk shadows and refresh seated typing shadows every sixth frame.
     if (this.renderer && this.sceneLoaded) {
       const canPauseShadows =
         !this.roomOverview &&
@@ -3764,6 +3766,11 @@ export class WorkstationEngine {
     }
   };
 
+  private sizeDrawingBuffer(width: number, height: number) {
+    const ratio = this.renderBudget.pixelRatio(width, height, window.devicePixelRatio || 1);
+    this.renderer?.setDrawingBufferSize(width, height, ratio);
+  }
+
   private handleResize() {
     if (this.disposed || !this.renderer || this.contextLost || this.paused) return;
     if (this.container.clientWidth === 0 || this.container.clientHeight === 0) {
@@ -3774,9 +3781,7 @@ export class WorkstationEngine {
     this.currentAspect = width / height;
     this.camera.aspect = this.currentAspect;
     this.camera.updateProjectionMatrix();
-    const maxDpr = width < 768 ? 1.5 : 2;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-    this.renderer.setSize(width, height);
+    this.sizeDrawingBuffer(width, height);
     this.updateCanvasRect();
     this.applyCameraAtScroll(this.smoothedScroll);
     this.requestRender();
@@ -3785,6 +3790,7 @@ export class WorkstationEngine {
   private requestRender() {
     if (
       this.disposed ||
+      !this.sceneLoaded ||
       !this.renderer ||
       this.contextLost ||
       this.paused ||
@@ -4011,7 +4017,6 @@ export class WorkstationEngine {
   }
 
   private tick = (now: number) => {
-    this.rafId = null;
     if (
       this.disposed ||
       !this.renderer ||
@@ -4019,14 +4024,26 @@ export class WorkstationEngine {
       this.paused ||
       document.hidden
     ) {
+      this.rafId = null;
       return;
     }
 
-    const dt = Math.min(
-      0.05,
-      Math.max(0.001, (now - this.lastFrameTime) / 1000)
-    );
+    // Keep full cadence through camera damping and character entrance. A new
+    // input bypasses the idle limit on the very next animation frame.
+    if (this.dirty) this.activeUntil = now + 1400;
+    const active = now < this.activeUntil || this.characterPhase !== "working";
+    const elapsedMs = now - this.lastFrameTime;
+    if (this.renderBudget.shouldReduceResolution(elapsedMs, active && !this.reducedMotion)) {
+      this.sizeDrawingBuffer(this.canvasRect.width, this.canvasRect.height);
+    }
+    if (!active && elapsedMs < 1000 / 24 - 1) {
+      this.rafId = window.requestAnimationFrame(this.tick);
+      return;
+    }
+
+    const dt = Math.min(0.1, Math.max(0.001, elapsedMs / 1000));
     this.lastFrameTime = now;
+    this.dirty = false;
 
     if (!this.reducedMotion) {
       this.elapsedTime += dt;
@@ -4054,17 +4071,12 @@ export class WorkstationEngine {
     this.updateAmbientAnimations(dt);
     this.applyCameraAtScroll(this.smoothedScroll);
     this.renderer.render(this.scene, this.camera);
-    this.dirty = false;
 
-    const shouldAnimateAmbient = !this.reducedMotion && this.sceneLoaded;
-    if (
-      shouldAnimateAmbient ||
-      scrollDelta >= 1e-4 ||
-      ptrDelta >= 1e-4 ||
-      this.dirty
-    ) {
-      this.rafId = window.requestAnimationFrame(this.tick);
-    }
+    // A phase-change callback can request a render during update. Keep the
+    // current RAF registered until here so there is only one successor.
+    this.rafId = !this.reducedMotion || this.dirty
+      ? window.requestAnimationFrame(this.tick)
+      : null;
   };
 
   dispose() {

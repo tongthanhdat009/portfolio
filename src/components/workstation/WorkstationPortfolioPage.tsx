@@ -47,10 +47,10 @@ const ProjectDetailModal = dynamic(
   { ssr: false }
 );
 
-// Begin streaming GLB assets from <link rel="preload"> cache before React mounts (skip on ?view=classic)
+// Only an explicit 3D link needs to start fetching models before React mounts.
 if (typeof window !== "undefined") {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("view") !== "classic") {
+  if (params.get("view") === "workstation") {
     preloadStudioAssets(true);
   }
 }
@@ -197,7 +197,7 @@ function buildSectionUrl(
   const ch = WORKSTATION_CHAPTERS[chapterIndex] ?? WORKSTATION_CHAPTERS[0];
   const params = new URLSearchParams(window.location.search);
 
-  if (view === "classic") params.set("view", "classic");
+  if (view === "workstation") params.set("view", "workstation");
   else params.delete("view");
 
   if (chapterIndex === 2 && projectId) params.set("project", projectId);
@@ -236,7 +236,7 @@ export default function WorkstationPortfolioPage() {
   );
 
   const [viewMode, setViewMode] = useState<"workstation" | "classic">(
-    "workstation"
+    "classic"
   );
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [projectFilter, setProjectFilter] =
@@ -253,7 +253,7 @@ export default function WorkstationPortfolioPage() {
     useState<WorkstationRoomState>(INITIAL_ROOM_STATE);
   const [sceneReady, setSceneReady] = useState(false);
   const [webglError, setWebglError] = useState(false);
-  const [canvasBooted, setCanvasBooted] = useState(true);
+  const [canvasBooted, setCanvasBooted] = useState(false);
   const [roomFocusNonce, setRoomFocusNonce] = useState(0);
 
   const engineRef = useRef<WorkstationEngine | null>(null);
@@ -273,7 +273,7 @@ export default function WorkstationPortfolioPage() {
   const classicTeleportRef = useRef<
     (index: number, instant?: boolean) => void
   >(() => {});
-  const viewModeRef = useRef<"workstation" | "classic">("workstation");
+  const viewModeRef = useRef<"workstation" | "classic">("classic");
   const roomStateRef = useRef<WorkstationRoomState>(INITIAL_ROOM_STATE);
   const sceneReadyRef = useRef(false);
   const wasAboveTopRef = useRef(false);
@@ -326,7 +326,7 @@ export default function WorkstationPortfolioPage() {
       if (
         mode === "replace" &&
         chapterIndex === 0 &&
-        view === "workstation" &&
+        view === "classic" &&
         !projectId &&
         !window.location.hash &&
         !window.location.search
@@ -786,7 +786,7 @@ export default function WorkstationPortfolioPage() {
       }
       const params = new URLSearchParams(window.location.search);
       const targetView: "workstation" | "classic" =
-        params.get("view") === "classic" ? "classic" : "workstation";
+        params.get("view") === "workstation" ? "workstation" : "classic";
       const hashIdx = resolveChapterIndexFromHash(window.location.hash);
       const projectParam = params.get("project");
 
@@ -859,7 +859,8 @@ export default function WorkstationPortfolioPage() {
 
   // Restore preserved chapter immediately after switching between 3D Desk and Classic View
   useEffect(() => {
-    viewModeRef.current = viewMode;
+    // The initial URL effect may have queued a different view in this same commit.
+    if (viewMode !== viewModeRef.current) return;
     const targetChapter = pendingViewRestoreChapterRef.current;
     if (targetChapter === null) return;
     pendingViewRestoreChapterRef.current = null;
@@ -1032,15 +1033,17 @@ export default function WorkstationPortfolioPage() {
   }, []);
 
   const handleWebGLUnavailable = useCallback(() => {
-    viewModeRef.current = "classic";
-    setViewMode("classic");
-    setToastMessage("WebGL unavailable — switched to Classic View");
+    // Discard the failed engine so a later retry creates a fresh context.
+    setCanvasBooted(false);
+    if (viewModeRef.current !== "workstation") return;
+    handleToggleViewMode();
+    setToastMessage("3D acceleration unavailable. Switched to Classic View.");
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(
       () => setToastMessage(null),
       3200
     );
-  }, []);
+  }, [handleToggleViewMode]);
 
   useEffect(() => {
     const el = tooltipRef.current;
@@ -1813,6 +1816,7 @@ export default function WorkstationPortfolioPage() {
       ) : (
         <div className="pt-14">
           <ClassicView
+            initialStationIndex={activeChapterIndex}
             reducedMotion={reducedMotion}
             onActiveStationChange={handleClassicActiveChange}
             onSelectProject={setSelectedProjectModal}

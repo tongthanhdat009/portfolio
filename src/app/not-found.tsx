@@ -47,7 +47,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-5 py-2 font-mono-hud text-xs font-semibold tracking-[0.12em] text-[#05100C] uppercase transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           >
-            Return to 3D Studio
+            Return to Portfolio
           </Link>
           <Link
             href="/?view=classic"

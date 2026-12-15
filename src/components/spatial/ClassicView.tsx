@@ -40,6 +40,7 @@ import {
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 
 interface ClassicViewProps {
+  initialStationIndex: number;
   reducedMotion: boolean;
   onActiveStationChange: (index: number) => void;
   onSelectProject: (project: ProjectItem) => void;
@@ -63,6 +64,7 @@ const FILTER_TABS: ProjectFilterTab[] = [
  * 01 Intro -> 02 Experience -> 03 Projects -> 04 Education & Credentials -> 05 Skills -> 06 Contact.
  */
 export function ClassicView({
+  initialStationIndex,
   reducedMotion,
   onActiveStationChange,
   onSelectProject,
@@ -71,6 +73,7 @@ export function ClassicView({
   teleportHandlerRef,
 }: ClassicViewProps) {
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
+  const initialStation = useRef(initialStationIndex);
   const [projectFilter, setProjectFilter] =
     useState<ProjectFilterTab>("Featured");
   const [skillsView, setSkillsView] = useState<"resume" | "graph">("resume");
@@ -157,10 +160,18 @@ export function ClassicView({
     window.addEventListener("scroll", handleScrollBounds, { passive: true });
 
     return () => {
+      teleportHandlerRef.current = () => {};
       observer.disconnect();
       window.removeEventListener("scroll", handleScrollBounds);
     };
   }, [onActiveStationChange, reducedMotion, teleportHandlerRef]);
+
+  // The dynamic import can finish after the parent tried to restore the chapter.
+  useEffect(() => {
+    if (initialStation.current > 0) {
+      teleportHandlerRef.current(initialStation.current, true);
+    }
+  }, [teleportHandlerRef]);
 
   return (
     <main
