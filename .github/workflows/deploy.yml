@@ -125,7 +125,7 @@ jobs:
               if [ -n "${REMOTE_RELEASE}" ] && [ "${REMOTE_RELEASE}" != "${LIVE_REAL}" ]; then
                 rm -rf -- "${REMOTE_RELEASE}"
               fi
-CLEANUP_EOF
+          CLEANUP_EOF
           }
 
           ssh vps70-deploy "mkdir -p '${REMOTE_RELEASE}'"
