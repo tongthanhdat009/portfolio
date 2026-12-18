@@ -127,7 +127,11 @@ jobs:
           CLEANUP_EOF
           }
 
-          ssh vps70-deploy mkdir -p "${REMOTE_RELEASE}"
+          ssh vps70-deploy bash -s -- "${REMOTE_RELEASE}" <<'CREATE_EOF'
+            set -euo pipefail
+            REMOTE_RELEASE="$1"
+            mkdir -p -- "${REMOTE_RELEASE}"
+          CREATE_EOF
 
           if ! rsync -rltDz --delete --timeout=60 \
             --skip-compress=gz/woff2/pdf/png/webp \
