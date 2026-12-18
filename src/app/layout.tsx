@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://portfolio.jadt.io.vn"),
   title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
   description:
-    "Interactive Scroll-3D workstation portfolio showcasing Tống Thành Đạt's resume: Saigon University IT, AI agent systems, WorldQuant BRAIN alpha automation, and full-stack production projects.",
+    "Engineering portfolio of Tống Thành Đạt covering AI agent systems, WorldQuant BRAIN alpha automation, and full-stack production projects.",
   keywords: [
     "AI Agent Engineer",
     "Full-Stack Engineer",
@@ -50,14 +50,14 @@ export const metadata: Metadata = {
     siteName: "Tống Thành Đạt Portfolio",
     title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
     description:
-      "Interactive 3D Saigon Studio & Workstation portfolio featuring AI agent workflows, WorldQuant BRAIN quant research, and production full-stack systems.",
+      "Engineering portfolio featuring AI agent workflows, WorldQuant BRAIN quant research, and production full-stack systems.",
     locale: "en_US",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Tống Thành Đạt — Interactive 3D Workstation Portfolio",
+        alt: "Tống Thành Đạt — AI Agent & Full-Stack Engineer Portfolio",
       },
     ],
   },
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
     description:
-      "Interactive 3D Saigon Studio & Workstation portfolio — AI Agent & Full-Stack Engineer.",
+      "AI Agent & Full-Stack Engineer portfolio.",
     images: ["/og-image.png"],
   },
 };

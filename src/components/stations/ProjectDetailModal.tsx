@@ -135,7 +135,6 @@ export function ProjectDetailModal({
     >
       <div
         ref={panelRef}
-        data-lenis-prevent
         onClick={(e) => e.stopPropagation()}
         className={`spatial-glass bg-none bg-[#070B11]/95 custom-scrollbar relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border-sky-400/30 p-5 shadow-[0_30px_100px_rgba(0,0,0,0.85)] sm:p-8 ${
           reducedMotion ? "" : "animate-modal-enter"

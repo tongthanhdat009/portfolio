@@ -5,7 +5,7 @@ import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 export const metadata: Metadata = {
   title: "404 — Page Not Found | Tống Thành Đạt",
   description:
-    "The requested page was not found. Return to Tống Thành Đạt's interactive 3D portfolio or Classic Resume view.",
+    "The requested page was not found. Return to Tống Thành Đạt's engineering portfolio or download the resume.",
   robots: {
     index: false,
     follow: false,
@@ -34,12 +34,11 @@ export default function NotFound() {
         </span>
 
         <h1 className="font-display mt-5 text-3xl font-bold tracking-tight text-white">
-          Off the Workstation Map
+          Route Not Found
         </h1>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
           This route does not exist on {PORTFOLIO_PROFILE.name}&apos;s portfolio.
-          Jump back to the 3D Saigon Studio, switch to the 2D Classic Resume, or
-          download the PDF directly.
+          Return to the portfolio or download the PDF directly.
         </p>
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
@@ -48,12 +47,6 @@ export default function NotFound() {
             className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-5 py-2 font-mono-hud text-xs font-semibold tracking-[0.12em] text-[#05100C] uppercase transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           >
             Return to Portfolio
-          </Link>
-          <Link
-            href="/?view=classic"
-            className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-sky-400/35 bg-sky-500/10 px-5 py-2 font-mono-hud text-xs font-medium tracking-[0.12em] text-sky-200 uppercase transition hover:border-sky-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-          >
-            Classic Resume
           </Link>
           <a
             href={PORTFOLIO_PROFILE.resumeUrl}

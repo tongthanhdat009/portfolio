@@ -42,14 +42,13 @@ jobs:
       - name: Build static export
         run: npm run build
 
-      - name: Strip unused Turbopack Draco duplicates and pre-compress static assets
+      - name: Pre-compress static assets
         run: |
           set -euo pipefail
-          rm -f out/_next/static/media/draco_*
           find out -type f \( \
             -name '*.html' -o -name '*.js' -o -name '*.css' -o \
             -name '*.svg' -o -name '*.json' -o -name '*.txt' -o \
-            -name '*.xml' -o -name '*.wasm' -o -name '*.glb' \
+            -name '*.xml' \
           \) -size +256c -exec gzip -9 -k -f {} +
 
       - name: Validate deployment secrets
@@ -212,8 +211,6 @@ jobs:
           }
 
           check_head "https://portfolio.jadt.io.vn/" "text/html"
-          check_head "https://portfolio.jadt.io.vn/models/workstation.glb" "model/gltf-binary"
-          check_head "https://portfolio.jadt.io.vn/draco/draco_decoder.wasm" "application/wasm"
           check_head "https://portfolio.jadt.io.vn/resume.pdf" "application/pdf"
           check_head "https://portfolio.jadt.io.vn/og-image.png" "image/png"
 

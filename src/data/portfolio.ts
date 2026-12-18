@@ -1,21 +1,3 @@
-export type StationId =
-  | "intro"
-  | "experience"
-  | "projects"
-  | "credentials"
-  | "skills"
-  | "contact";
-
-export interface StationMeta {
-  index: string;
-  id: StationId;
-  hudLabel: string;
-  title: string;
-  subtitle: string;
-  z: number;
-  accent: "cyan" | "emerald";
-}
-
 export interface TimelineEntry {
   period: string;
   role: string;
@@ -93,12 +75,6 @@ export interface ProjectItem {
   evidenceLabel?: string;
   secondaryEvidenceUrl?: string;
   secondaryEvidenceLabel?: string;
-  depthOffset: {
-    xClass: string;
-    yClass: string;
-    zPx: number;
-    rotateYDeg: number;
-  };
 }
 
 export type SkillDomain =
@@ -114,63 +90,6 @@ export interface SkillNode {
   summary: string;
   connectedIds: string[];
 }
-
-export const STATIONS: StationMeta[] = [
-  {
-    index: "01",
-    id: "intro",
-    hudLabel: "INTRO",
-    title: "Profile & Objective",
-    subtitle: "Overview",
-    z: 0,
-    accent: "emerald",
-  },
-  {
-    index: "02",
-    id: "experience",
-    hudLabel: "EXPERIENCE",
-    title: "Work Experience",
-    subtitle: "Industry & Engineering Roles",
-    z: -1500,
-    accent: "emerald",
-  },
-  {
-    index: "03",
-    id: "projects",
-    hudLabel: "PROJECTS",
-    title: "Selected Projects",
-    subtitle: "AI Agents, Quant & Full-Stack",
-    z: -3200,
-    accent: "cyan",
-  },
-  {
-    index: "04",
-    id: "credentials",
-    hudLabel: "EDU & AWARDS",
-    title: "Education & Credentials",
-    subtitle: "Saigon University, TOEIC & Recognition",
-    z: -4800,
-    accent: "cyan",
-  },
-  {
-    index: "05",
-    id: "skills",
-    hudLabel: "SKILLS",
-    title: "Technical Skills",
-    subtitle: "Languages, Tools & Stack Graph",
-    z: -6400,
-    accent: "emerald",
-  },
-  {
-    index: "06",
-    id: "contact",
-    hudLabel: "CONTACT",
-    title: "Contact & Resume",
-    subtitle: "Direct Channels & PDF",
-    z: -8000,
-    accent: "emerald",
-  },
-];
 
 export const PORTFOLIO_PROFILE = {
   name: "Tống Thành Đạt",
@@ -324,7 +243,7 @@ export const WORK_EXPERIENCE_ENTRIES: TimelineEntry[] = [
     stackTags: ["Python", "PostgreSQL", "Go (Gin)", "React", "JWT RBAC"],
   },
   {
-    period: "Jun 2026 – Oct 2026 (Expected)",
+    period: "Jun 2026 – Oct 2026",
     role: "Software Engineer (Freelance)",
     organization: "Cho Lon Ward Public Service Supply Center",
     location: "Ho Chi Minh City, Vietnam",
@@ -393,12 +312,6 @@ export const PROJECTS: ProjectItem[] = [
       "LLM Staged Gen",
       "JWT RBAC",
     ],
-    depthOffset: {
-      xClass: "md:-translate-x-2",
-      yClass: "md:-translate-y-1",
-      zPx: 36,
-      rotateYDeg: 3,
-    },
   },
   {
     id: "aodai-nhauyen-ai",
@@ -442,12 +355,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     demoUrl: "https://aodainhauyen.io.vn",
     demoLabel: "Live Site",
-    depthOffset: {
-      xClass: "md:translate-x-2",
-      yClass: "md:translate-y-1",
-      zPx: 12,
-      rotateYDeg: -2.5,
-    },
   },
   {
     id: "appointment-booking-miniapp",
@@ -457,7 +364,7 @@ export const PROJECTS: ProjectItem[] = [
     shortTitle: "ZALO BOOKING APP",
     category: "Full-Stack",
     domain: "Public Service Mini App",
-    period: "Jun 2026 – Oct 2026 (Expected)",
+    period: "Jun 2026 – Oct 2026",
     year: "2026",
     status: "LIVE ON ZALO",
     accent: "emerald",
@@ -489,12 +396,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     demoUrl: "https://zalo.me/s/1647974494080468225/?utm_source=zalo-qr",
     demoLabel: "Zalo Mini App",
-    depthOffset: {
-      xClass: "md:-translate-x-1",
-      yClass: "md:translate-y-2",
-      zPx: 18,
-      rotateYDeg: 2,
-    },
   },
   {
     id: "onlinemarket-ai",
@@ -544,12 +445,6 @@ export const PROJECTS: ProjectItem[] = [
     demoLabel: "Customer Live",
     evidenceUrl: "https://staging-admin-online-market.jadt.io.vn/orders",
     evidenceLabel: "Admin Portal",
-    depthOffset: {
-      xClass: "md:translate-x-2",
-      yClass: "md:-translate-y-1",
-      zPx: 24,
-      rotateYDeg: -3,
-    },
   },
   {
     id: "phobert-sentiment",
@@ -597,12 +492,6 @@ export const PROJECTS: ProjectItem[] = [
     secondaryEvidenceUrl:
       "https://drive.google.com/drive/folders/1C_Yt4tux01mSHYoEwAikdKFQt_yADqRz",
     secondaryEvidenceLabel: "Slides",
-    depthOffset: {
-      xClass: "md:-translate-x-1",
-      yClass: "md:translate-y-1",
-      zPx: 14,
-      rotateYDeg: 2,
-    },
   },
   {
     id: "airline-ticket-booking",
@@ -647,12 +536,6 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl:
       "https://github.com/tongthanhdat009/Airline-Ticket-Booking-Website",
     demoUrl: "https://jadt-airline.io.vn",
-    depthOffset: {
-      xClass: "md:translate-x-1",
-      yClass: "md:-translate-y-1",
-      zPx: 10,
-      rotateYDeg: -2,
-    },
   },
   {
     id: "flashcard-learning-hub",
@@ -664,7 +547,7 @@ export const PROJECTS: ProjectItem[] = [
     domain: "Laravel Web App",
     period: "Feb 2026 – Mar 2026",
     year: "2026",
-    status: "LIVE ON VPS",
+    status: "COMPLETED",
     accent: "emerald",
     tagline:
       "Spaced-repetition study deck application built with Laravel, PHP, Blade, and MySQL deployed on Linux VPS with Nginx.",
@@ -683,16 +566,9 @@ export const PROJECTS: ProjectItem[] = [
       { label: "HOSTING", value: "Linux VPS · Nginx" },
     ],
     impactSummary:
-      "Deployed live spaced-repetition learning hub at flashcard.jadt-airline.io.vn.",
+      "Built and deployed a spaced-repetition learning hub with Laravel, PHP, Blade, and MySQL on Linux VPS with Nginx.",
     stack: ["Laravel", "PHP", "Blade", "MySQL", "Nginx"],
     repoUrl: "https://github.com/tongthanhdat009/Flashcard-Learning-Hub",
-    demoUrl: "https://flashcard.jadt-airline.io.vn/",
-    depthOffset: {
-      xClass: "md:-translate-x-1",
-      yClass: "md:translate-y-1",
-      zPx: 8,
-      rotateYDeg: 2,
-    },
   },
   {
     id: "school-bus-scheduling",
@@ -732,12 +608,6 @@ export const PROJECTS: ProjectItem[] = [
     evidenceUrl:
       "https://www.figma.com/design/JZ83l1l8xcJxHwtDr1CDJR/C%C3%B4ng-ngh%E1%BB%87-ph%E1%BA%A7n-m%E1%BB%81m?node-id=0-1&t=nHVeAn396cQpg9xN-1",
     evidenceLabel: "Figma",
-    depthOffset: {
-      xClass: "md:translate-x-1",
-      yClass: "md:translate-y-1",
-      zPx: 6,
-      rotateYDeg: -2,
-    },
   },
   {
     id: "facebook-clone-chatbot",
@@ -771,12 +641,6 @@ export const PROJECTS: ProjectItem[] = [
       "Delivered working social messaging app with repeatable chatbot quality-probing conversations.",
     stack: ["ReactJS", "Spring Boot", "MySQL", "AI Chatbot", "Git"],
     repoUrl: "https://github.com/tongthanhdat009/facebook-clone",
-    depthOffset: {
-      xClass: "md:-translate-x-1",
-      yClass: "md:-translate-y-1",
-      zPx: 6,
-      rotateYDeg: 2,
-    },
   },
   {
     id: "ecommerce-qa-automation",
@@ -812,12 +676,6 @@ export const PROJECTS: ProjectItem[] = [
     evidenceUrl:
       "https://1drv.ms/b/c/ba7edbd1970465a4/IQDU5ZIigW4oRasgrLeNBFKtAX81J-vFrcwbI8LeJ9ITk7I?e=9Quelz",
     evidenceLabel: "QA Report",
-    depthOffset: {
-      xClass: "md:translate-x-1",
-      yClass: "md:translate-y-1",
-      zPx: 4,
-      rotateYDeg: -1.5,
-    },
   },
   {
     id: "android-instagram-clone",
@@ -850,12 +708,6 @@ export const PROJECTS: ProjectItem[] = [
       "Built native Android social feed prototype with real-time Firebase synchronization.",
     stack: ["Java", "Android Studio", "Firebase", "Git"],
     repoUrl: "https://github.com/tongthanhdat009/Instargram-Clone",
-    depthOffset: {
-      xClass: "md:-translate-x-1",
-      yClass: "md:translate-y-1",
-      zPx: 4,
-      rotateYDeg: 1.5,
-    },
   },
   {
     id: "sporting-goods-ux-ui",
@@ -894,12 +746,6 @@ export const PROJECTS: ProjectItem[] = [
     evidenceUrl:
       "https://drive.google.com/file/d/1_bdj5499HQ_nyP2DQeYV6z6jTmVT2fwJ/view?usp=sharing",
     evidenceLabel: "Report",
-    depthOffset: {
-      xClass: "md:translate-x-1",
-      yClass: "md:-translate-y-1",
-      zPx: 4,
-      rotateYDeg: -1.5,
-    },
   },
 ];
 

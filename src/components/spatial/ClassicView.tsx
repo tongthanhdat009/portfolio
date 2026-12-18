@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -33,22 +33,13 @@ import {
   type ProjectItem,
   type SkillDomain,
 } from "@/data/portfolio";
-import {
-  WORKSTATION_CHAPTERS,
-  getFilteredProjectMeta,
-} from "@/data/workstationConfig";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 
 interface ClassicViewProps {
-  initialStationIndex: number;
   reducedMotion: boolean;
-  onActiveStationChange: (index: number) => void;
   onSelectProject: (project: ProjectItem) => void;
   onCopyEmail: (email: string) => void;
   copiedEmail: boolean;
-  teleportHandlerRef: React.MutableRefObject<
-    (index: number, instant?: boolean) => void
-  >;
 }
 
 const FILTER_TABS: ProjectFilterTab[] = [
@@ -60,20 +51,16 @@ const FILTER_TABS: ProjectFilterTab[] = [
 ];
 
 /**
- * Accessible flat document view maintaining 1:1 section parity with the 6-beat 3D Workstation:
+ * Accessible flat document view for the portfolio's six main sections:
  * 01 Intro -> 02 Experience -> 03 Projects -> 04 Education & Credentials -> 05 Skills -> 06 Contact.
  */
 export function ClassicView({
-  initialStationIndex,
   reducedMotion,
-  onActiveStationChange,
   onSelectProject,
   onCopyEmail,
   copiedEmail,
-  teleportHandlerRef,
 }: ClassicViewProps) {
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
-  const initialStation = useRef(initialStationIndex);
   const [projectFilter, setProjectFilter] =
     useState<ProjectFilterTab>("Featured");
   const [skillsView, setSkillsView] = useState<"resume" | "graph">("resume");
@@ -85,8 +72,13 @@ export function ClassicView({
   const activeSkillId = hoveredSkillId ?? pinnedSkillId;
 
   const visibleProjects = useMemo(() => {
-    const metas = getFilteredProjectMeta(projectFilter);
-    return metas.map((m) => PROJECTS[m.index]).filter(Boolean);
+    if (projectFilter === "Featured") {
+      return PROJECTS.filter((project) => project.featured);
+    }
+    if (projectFilter === "All") {
+      return PROJECTS;
+    }
+    return PROJECTS.filter((project) => project.category === projectFilter);
   }, [projectFilter]);
 
   const filterCounts = useMemo(() => {
@@ -112,66 +104,12 @@ export function ClassicView({
     return node ? new Set([node.id, ...node.connectedIds]) : null;
   }, [activeSkillId]);
 
-  useEffect(() => {
-    teleportHandlerRef.current = (index: number, instant = false) => {
-      const clamped = Math.max(
-        0,
-        Math.min(WORKSTATION_CHAPTERS.length - 1, index)
-      );
-      const target = sectionRefs.current[clamped];
-      if (!target) return;
-      target.scrollIntoView({
-        behavior: instant || reducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    };
-
-    const intersectingSet = new Set<number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const idx = Number(entry.target.getAttribute("data-section-index"));
-          if (Number.isNaN(idx)) continue;
-          if (entry.isIntersecting) intersectingSet.add(idx);
-          else intersectingSet.delete(idx);
-        }
-        if (intersectingSet.size > 0) {
-          const topMost = Math.min(...intersectingSet);
-          onActiveStationChange(topMost);
-        }
-      },
-      { rootMargin: "-25% 0px -45% 0px", threshold: 0.05 }
-    );
-
-    const handleScrollBounds = () => {
-      const y = window.scrollY;
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      if (y <= 16) {
-        onActiveStationChange(0);
-      } else if (maxY > 0 && y >= maxY - 24) {
-        onActiveStationChange(WORKSTATION_CHAPTERS.length - 1);
-      }
-    };
-
-    sectionRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
+  const scrollToSection = (index: number) => {
+    sectionRefs.current[index]?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
     });
-    window.addEventListener("scroll", handleScrollBounds, { passive: true });
-
-    return () => {
-      teleportHandlerRef.current = () => {};
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScrollBounds);
-    };
-  }, [onActiveStationChange, reducedMotion, teleportHandlerRef]);
-
-  // The dynamic import can finish after the parent tried to restore the chapter.
-  useEffect(() => {
-    if (initialStation.current > 0) {
-      teleportHandlerRef.current(initialStation.current, true);
-    }
-  }, [teleportHandlerRef]);
+  };
 
   return (
     <main
@@ -184,7 +122,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[0] = el;
         }}
-        data-section-index={0}
         id="intro"
         className="spatial-glass scroll-mt-24 rounded-3xl p-6 text-center sm:p-10"
       >
@@ -213,7 +150,7 @@ export function ClassicView({
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => teleportHandlerRef.current(1)}
+            onClick={() => scrollToSection(1)}
             className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 font-mono-hud text-xs font-bold tracking-[0.12em] text-[#05140E] uppercase transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           >
             <span>Explore Experience</span>
@@ -235,7 +172,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[1] = el;
         }}
-        data-section-index={1}
         id="experience"
         className="scroll-mt-24 space-y-4"
       >
@@ -298,7 +234,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[2] = el;
         }}
-        data-section-index={2}
         id="projects"
         className="scroll-mt-24 space-y-4"
       >
@@ -465,7 +400,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[3] = el;
         }}
-        data-section-index={3}
         id="credentials"
         className="scroll-mt-24 space-y-4"
       >
@@ -593,7 +527,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[4] = el;
         }}
-        data-section-index={4}
         id="skills"
         className="scroll-mt-24 space-y-4"
       >
@@ -729,7 +662,6 @@ export function ClassicView({
         ref={(el) => {
           sectionRefs.current[5] = el;
         }}
-        data-section-index={5}
         id="contact"
         className="spatial-glass scroll-mt-24 rounded-3xl p-6 text-center sm:p-10"
       >
@@ -816,10 +748,7 @@ export function ClassicView({
           <button
             type="button"
             onClick={() =>
-              sectionRefs.current[0]?.scrollIntoView({
-                behavior: reducedMotion ? "auto" : "smooth",
-                block: "start",
-              })
+              scrollToSection(0)
             }
             className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 font-mono-hud text-xs text-slate-200 uppercase transition hover:border-emerald-400/50 hover:text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           >
