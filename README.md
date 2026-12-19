@@ -1,6 +1,6 @@
 # Portfolio | Tống Thành Đạt
 
-Classic engineering portfolio built with Next.js App Router, TypeScript, React, and Tailwind CSS. The site is exported as static HTML and keeps the resume, project dossiers, skills graph, contact actions, and metadata in one lightweight client experience.
+Illustrated portfolio built with React, Next.js App Router, TypeScript, and Tailwind CSS. The production build exports static HTML, local fonts, and artwork to `out/`.
 
 ## Quick Start
 
@@ -14,9 +14,8 @@ npm run build      # Static production export
 
 ## Architecture
 
-- `src/app/page.tsx` loads the Classic portfolio entry point.
-- `src/components/spatial/ClassicPortfolioPage.tsx` owns modal, clipboard, and reduced-motion state.
-- `src/components/spatial/ClassicView.tsx` renders the six portfolio sections and their interactions.
-- `src/components/stations/ProjectDetailModal.tsx` renders keyboard-accessible project dossiers.
-- `src/data/portfolio.ts` is the single source of truth for profile, experience, projects, credentials, and skills.
+- `src/app/page.tsx` renders the portfolio. Hash links open Work, About, Archive, and individual projects in the static export.
+- `src/components/portfolio/` contains the clock, project selector, archive, profile, and case studies.
+- `src/data/` holds the profile, projects, experience, skills, and milestones.
+- `public/covers/` contains illustrations. `public/cases/` holds project screenshots, product photography, and research figures.
 - `.github/workflows/deploy.yml` typechecks, lints, builds, and deploys the static `out/` directory to the VPS.

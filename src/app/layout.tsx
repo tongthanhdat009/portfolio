@@ -1,34 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-space",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#07080B",
-  colorScheme: "dark",
+  themeColor: "#e6e1df",
+  colorScheme: "light dark",
 };
+
+const pageTitle = `${PORTFOLIO_PROFILE.name} | ${PORTFOLIO_PROFILE.role}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://portfolio.jadt.io.vn"),
-  title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
+  title: pageTitle,
   description:
     "Engineering portfolio of Tống Thành Đạt covering AI agent systems, WorldQuant BRAIN alpha automation, and full-stack production projects.",
   keywords: [
@@ -48,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://portfolio.jadt.io.vn",
     siteName: "Tống Thành Đạt Portfolio",
-    title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
+    title: pageTitle,
     description:
       "Engineering portfolio featuring AI agent workflows, WorldQuant BRAIN quant research, and production full-stack systems.",
     locale: "en_US",
@@ -63,19 +46,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tống Thành Đạt | AI Agent & Full-Stack Engineer",
+    title: pageTitle,
     description:
       "AI Agent & Full-Stack Engineer portfolio.",
     images: ["/og-image.png"],
   },
 };
 
-const GITHUB_URL =
-  PORTFOLIO_PROFILE.socials.find((s) => /github/i.test(s.label))?.url ??
-  "https://github.com/tongthanhdat009";
-const LINKEDIN_URL =
-  PORTFOLIO_PROFILE.socials.find((s) => /linkedin/i.test(s.label))?.url ??
-  "https://www.linkedin.com/in/dat-jadt";
+const [github, linkedIn] = PORTFOLIO_PROFILE.socials;
 
 const PERSON_JSON_LD = {
   "@context": "https://schema.org",
@@ -84,14 +62,14 @@ const PERSON_JSON_LD = {
   jobTitle: PORTFOLIO_PROFILE.role,
   url: "https://portfolio.jadt.io.vn",
   email: `mailto:${PORTFOLIO_PROFILE.email}`,
-  sameAs: [GITHUB_URL, LINKEDIN_URL],
+  sameAs: [github.url, linkedIn.url],
   alumniOf: {
     "@type": "CollegeOrUniversity",
     name: "Saigon University",
   },
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Ho Chi Minh City",
+    addressLocality: PORTFOLIO_PROFILE.city,
     addressCountry: "VN",
   },
 };
@@ -102,11 +80,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
-    >
-      <body className="bg-[#07080B] text-[#F4F7FB] antialiased selection:bg-sky-400/30 selection:text-white">
+    <html lang="en">
+      <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
@@ -129,14 +104,14 @@ export default function RootLayout({
             </a>
             ,{" "}
             <a
-              href={GITHUB_URL}
+              href={github.url}
               className="text-sky-300 underline"
             >
               GitHub
             </a>
             , or{" "}
             <a
-              href={LINKEDIN_URL}
+              href={linkedIn.url}
               className="text-sky-300 underline"
             >
               LinkedIn

@@ -1,5 +1,5 @@
-import ClassicPortfolioPage from "@/components/spatial/ClassicPortfolioPage";
+import Portfolio from "@/components/portfolio/Portfolio";
 
 export default function HomePage() {
-  return <ClassicPortfolioPage />;
+  return <Portfolio />;
 }

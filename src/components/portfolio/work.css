@@ -1,0 +1,266 @@
+.folio-frame:is([data-page="projects"], [data-page="clock"]) {
+  --paper: #fff6e4;
+  --ink: #181614;
+  --accent: #df2916;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 450px;
+  gap: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.inverted .folio-frame:is([data-page="projects"], [data-page="clock"]) {
+  --paper: #181613;
+  --ink: #fff6e4;
+  --accent: #ff734d;
+}
+
+.work {
+  --postmark: min(15.6vw, 26dvh, 310px);
+  --margin: clamp(12px, 1.25vw, 32px);
+  display: grid;
+  grid-template-columns: 32% 48% 20%;
+  grid-template-rows: minmax(0, 1fr) clamp(138px, 28dvh, 370px);
+  grid-template-areas:
+    "print print print"
+    "caption selector postmark";
+  padding: 0 var(--margin);
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The stamp perforations scale independently of the photograph inside. */
+.work-print, .work-stamps img {
+  mask:
+    radial-gradient(circle at left, transparent var(--hole), black calc(var(--hole) + .75px)) 0 0 / 100% var(--pitch) round,
+    radial-gradient(circle at right, transparent var(--hole), black calc(var(--hole) + .75px)) 0 0 / 100% var(--pitch) round,
+    radial-gradient(circle at top, transparent var(--hole), black calc(var(--hole) + .75px)) 0 0 / var(--pitch) 100% round,
+    radial-gradient(circle at bottom, transparent var(--hole), black calc(var(--hole) + .75px)) 0 0 / var(--pitch) 100% round;
+  mask-composite: intersect;
+}
+
+.work-print {
+  --hole: clamp(4px, .58vw, 12px);
+  --pitch: calc(var(--hole) * 3.5);
+  grid-area: print;
+  position: relative;
+  overflow: hidden;
+  touch-action: pinch-zoom;
+  user-select: none;
+  background: #092f31;
+}
+
+.work-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 44%;
+  pointer-events: none;
+}
+
+.work-cover[data-art="stylist"] { object-position: 38% 42%; }
+.work-cover[data-art="booking"] { object-position: 42% 27%; }
+.work-cover[data-art="library"] { object-position: 48% 52%; }
+
+.work-print picture + picture .work-cover {
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+
+.work-print picture + picture .work-cover.ready { opacity: 1; }
+
+.work-motion { opacity: 0; }
+.work-motion.playing { opacity: 1; }
+
+.work-caption {
+  grid-area: caption;
+  align-self: center;
+  padding-left: calc(clamp(20px, 3vw, 64px) - var(--margin));
+}
+
+.work-caption p { font-size: clamp(12px, 1.07vw, 21px); }
+.work-caption p span { margin-inline: .65em; }
+.work-caption h2 {
+  margin: .34em 0 0 -.025em;
+  font-family: "STIX Two Text", "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(26px, 3.38vw, 76px);
+  line-height: 1.1;
+  letter-spacing: -.046em;
+}
+
+.work-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: .18em;
+  min-height: 36px;
+}
+
+.work-caption svg { flex-shrink: 0; transition: transform 200ms; }
+.work-caption a:hover svg, .work-print:hover + .work-caption svg {
+  transform: translate(.075em, -.075em);
+}
+
+.work-selector {
+  grid-area: selector;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, .65vw, 15px);
+  justify-content: center;
+  min-width: 0;
+}
+
+.work-selector > button, .postcard-tools button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 40px;
+  flex: none;
+}
+
+.work-selector > button svg {
+  width: clamp(20px, 1.75vw, 36px);
+  height: auto;
+  stroke-width: 1.65;
+}
+
+.work-stamps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, .72vw, 16px);
+  width: min(100%, 81dvh, 1050px);
+  min-width: 0;
+}
+
+.work-stamps button {
+  position: relative;
+  aspect-ratio: 9 / 10;
+  user-select: none;
+  transition: transform 250ms cubic-bezier(.22,.7,.2,1);
+  filter: drop-shadow(0 3px 3px #40220030);
+}
+
+.work-stamps img {
+  --hole: clamp(1.2px, .16vw, 3.3px);
+  --pitch: calc(var(--hole) * 3.7);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 7%;
+  object-fit: cover;
+  background: #fff9e9;
+}
+
+.work-stamps button[aria-pressed="true"] { transform: translateY(-5%) rotate(-6deg); }
+.work-stamps button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: clamp(5px, .56vw, 10px);
+  aspect-ratio: 1;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.work-postmark {
+  grid-area: postmark;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  width: var(--postmark);
+  margin-top: calc(var(--postmark) * -.59);
+  margin-right: 2.3vw;
+  text-align: center;
+}
+
+.work-postmark > a { display: none; }
+.timepiece p {
+  margin-top: .55em;
+  font-family: var(--font-sans);
+  font-size: clamp(12px, 1vw, 20px);
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+.postcard-tools {
+  display: flex;
+  justify-content: center;
+  margin-top: min(1dvh, 12px);
+}
+
+.postcard-tools button span { display: none; }
+
+@media (hover: hover) {
+  .work-stamps button[aria-pressed="false"]:hover { transform: translateY(-7%) rotate(4deg); }
+  .work-selector > button:hover, .postcard-tools button:hover { color: var(--accent); }
+}
+
+@media (max-width: 900px) {
+  .work {
+    --postmark: min(24vw, 16dvh, 138px);
+    grid-template-areas:
+      "print print"
+      "caption postmark"
+      "selector selector";
+    grid-template-columns: 1fr auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .work-postmark { margin-top: calc(var(--postmark) * -.52); margin-right: 2vw; }
+  .work-postmark > a { display: block; position: absolute; inset: 0; border-radius: 50%; }
+  .postcard-tools, .timepiece p { display: none; }
+  .work-caption { padding: clamp(16px, 3.3dvh, 36px) 0 clamp(18px, 3.3dvh, 36px) 6px; }
+  .work-caption h2 { font-size: clamp(22px, 6.9vw, 41px); margin-top: .16em; }
+  .work-caption p { font-size: 11px; }
+  .work-stamps { width: min(100%, 54dvh, 560px); }
+  .work-selector { gap: 2px; }
+
+  .folio-frame[data-page="clock"] .work {
+    display: grid;
+    grid-template: 1fr / 1fr;
+    place-items: center;
+  }
+  .folio-frame[data-page="clock"] .work > :not(.work-postmark),
+  .folio-frame[data-page="clock"] .work-postmark > a { display: none; }
+  .folio-frame[data-page="clock"] .work-postmark {
+    grid-area: auto;
+    align-self: center;
+    width: min(85vw, 54dvh, 480px);
+    margin: 0;
+  }
+  .folio-frame[data-page="clock"] .timepiece p { display: block; margin-top: 1.25em; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .folio-frame:is([data-page="projects"], [data-page="clock"]) { min-height: 320px; }
+  .work {
+    --postmark: min(12vw, 22dvh);
+    grid-template-areas: "print print print" "caption selector postmark";
+    grid-template-columns: 33% 51% 16%;
+    grid-template-rows: minmax(0, 1fr) clamp(75px, 21dvh, 140px);
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  .work-caption { padding-block: 0; }
+  .work-caption h2 { font-size: clamp(18px, 3.2vw, 26px); }
+  .work-stamps { width: min(100%, 65dvh); }
+  .work-postmark { margin-top: calc(var(--postmark) * -.35); }
+  .folio-frame:is([data-page="projects"], [data-page="clock"]) .dock {
+    bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 360px) {
+  .work-selector > button { display: none; }
+  .work-caption h2 { font-size: 6.8vw; }
+  .work-stamps { gap: 8px; }
+}
